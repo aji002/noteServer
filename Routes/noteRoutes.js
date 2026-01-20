@@ -36,6 +36,26 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
+router.put("/:id", auth, async (req, res) => {
+  try {
+    const { title, content } = req.body;
+
+    const updatedNote = await Note.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.userId },
+      { title, content },
+      { new: true }
+    );
+
+    if (!updatedNote) {
+      return res.status(404).json({ message: "Note not found" });
+    }
+
+    res.json(updatedNote);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 
 router.delete("/:id", auth, async (req, res) => {
   try {

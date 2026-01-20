@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const auth = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -70,6 +71,16 @@ router.post("/login", async (req, res) => {
     );
 
     res.json({ token });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.get("/", auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId)
+      .select("name email");
+    res.json(user);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
